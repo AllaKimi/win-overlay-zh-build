@@ -421,6 +421,8 @@ options! {
             .when(|v| v("frame_generation") > 0.0),
         "reflex" => row("NVIDIA Reflex",
             "让游戏更快响应操作。Boost 还会保持显卡高频，功耗更高。"),
+        "anti_lag" => row("AMD Anti-Lag 2",
+            "尽可能推迟每帧游戏逻辑的启动以降低输入延迟。仅限 AMD 显卡。帧生成运行时关闭。"),
         "frame_warp" => row("Reflex 帧扭曲",
             "实验性。按最新瞄准方向偏移每一帧。需要 RTX 显卡与超分，可配合 DLSS 帧生成或关闭帧生成使用。"),
         "frame_pacing" => row("平滑帧间隔",

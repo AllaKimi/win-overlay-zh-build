@@ -634,11 +634,12 @@ impl Diagnosis {
             }
             Self::CpuBound { busy, frame_generation, upscaling } => {
                 let tip = if frame_generation {
-                    "关闭后台程序，降画质无效"
+                    // 6 核测试中，绘制距离 70%、行人与车流减半，帧率约 74 而非 60。
+                    "降低绘制距离与车流、人流，并关闭后台程序"
                 } else if !upscaling {
                     "先开启超分，再开启帧生成"
                 } else {
-                    "开启帧生成，降画质无效"
+                    "开启帧生成，或降低绘制距离与车流、人流"
                 };
                 ("CPU 是瓶颈".into(), Some(format!("GPU 占用 {busy:.0}%")), tip)
             }
@@ -1398,7 +1399,7 @@ mod tests {
         );
         assert!(diagnose(&cpu).limiter().unwrap().tip.unwrap().contains("Turn on frame generation"));
         let cpu_fg = AdvisorSample { gpu_busy: Some(54.0), ..s };
-        assert!(diagnose(&cpu_fg).limiter().unwrap().tip.unwrap().contains("Close background apps"));
+        assert!(diagnose(&cpu_fg).limiter().unwrap().tip.unwrap().contains("Lower draw distance"));
         let capped = AdvisorSample { cap: Some(60), fps: Some(59.4), gpu_busy: Some(40.0), ..s };
         assert_eq!(diagnose(&capped), Diagnosis::FrameCap { cap: 60 });
         let under_cap = AdvisorSample { cap: Some(60), fps: Some(50.0), ..s };

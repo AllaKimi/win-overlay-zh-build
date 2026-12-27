@@ -19,14 +19,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Fetch and verify official Vodka Continued 1.1.1 source
+      - name: Fetch and verify official Vodka Continued 1.1.2 source
         run: |
           $ErrorActionPreference = 'Stop'
-          $zip = Join-Path $env:RUNNER_TEMP 'vodka-continued-1.1.1-src.zip'
-          $url = 'https://git.gtahub.st/ClemEsBot1/vodka-continued/archive/vodka-continued-1.1.1.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'vodka-continued-1.1.2-src.zip'
+          $url = 'https://git.gtahub.st/ClemEsBot1/vodka-continued/archive/vodka-continued-1.1.2.zip'
           & curl.exe --ssl-no-revoke -fsSL -4 --http1.1 --retry 4 --retry-delay 3 --connect-timeout 20 --max-time 600 -o $zip $url
           if ($LASTEXITCODE -ne 0) { throw "Source download failed ($LASTEXITCODE)" }
-          $expected = '4dbdb453b902388f4ac2466454b351bc90a4b8f532086825b13ee272d086fe8c'
+          $expected = '273f307c582d238cdc4c6ae05bada25e7cc1edf44a5746e744440be88f11c1d6'
           $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Source archive SHA256: $actual"
           if ($actual -ne $expected) { throw 'Source archive SHA256 mismatch' }
@@ -66,7 +66,7 @@ jobs:
           if (-not $dxc) { throw 'dxc.exe was not found in the Windows SDK' }
           Write-Host "DXC: $($dxc.FullName)"
           $env:DXC = $dxc.FullName
-          $env:VODKA_BUILD_ID = 'aeb1a96139ed-20261226011308'
+          $env:VODKA_BUILD_ID = '8d539d402e1c-20261227032149'
           $env:RUSTFLAGS = '-C target-cpu=x86-64-v3'
           cargo build --release --locked -p larp --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE)" }
@@ -84,7 +84,7 @@ jobs:
       - name: Upload localized executable
         uses: actions/upload-artifact@v4
         with:
-          name: overlay-zh-1.1.1-win64
+          name: overlay-zh-1.1.2-win64
           path: |
             dist/overlay-runtime.exe
             dist/SHA256SUMS.txt
