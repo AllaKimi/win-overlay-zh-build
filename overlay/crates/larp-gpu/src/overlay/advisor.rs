@@ -607,8 +607,13 @@ impl Diagnosis {
             Self::Measuring => return None,
             Self::VramFull { usage, fix } => ("显存已满".into(), usage.map(Usage::figure), fix.advice()),
             Self::LowMemory { left, shared } => {
-                let what = if shared { "共享显存不足" } else { "系统内存不足" };
-                (what.into(), Some(format!("剩 {:.1} GB", gb(left))), "关闭后台程序")
+                // 该上限为内存与页面文件之和：单看内存可能仍有空间。
+                let (what, tip) = if shared {
+                    ("共享显存不足", "关闭后台程序")
+                } else {
+                    ("Windows 内存上限即将耗尽", "关闭应用，或查看启动器的电脑优化建议")
+                };
+                (what.into(), Some(format!("剩 {:.1} GB", gb(left))), tip)
             }
             Self::CompilingShaders { left } => (
                 "正在准备着色器".into(),
@@ -864,8 +869,8 @@ impl Cause {
                 (headline, detail)
             }
             Self::LowCommit { left } => (
-                format!("系统内存不足，剩 {:.1} GB", gb(left)),
-                "游戏可能卡顿或闪退。请关闭后台程序或释放磁盘空间。".into(),
+                format!("Windows 内存上限即将耗尽，剩 {:.1} GB", gb(left)),
+                "即使还有可用内存，游戏也可能闪退。请关闭应用，或查看启动器里的电脑优化建议。".into(),
             ),
             Self::SharedFull { usage } => (
                 format!("共享显存即将耗尽，{}", usage.figure()),
@@ -1878,7 +1883,7 @@ mod tests {
             assert!(text.chars().any(|ch| ch.is_ascii_lowercase()), "{text:?}");
             for word in text.split(|c: char| !c.is_ascii_alphabetic()).filter(|word| word.len() > 1) {
                 assert!(
-                    matches!(word, "CPU" | "GPU" | "VRAM" | "FPS" | "GB") || word != word.to_ascii_uppercase(),
+                    matches!(word, "CPU" | "GPU" | "VRAM" | "FPS" | "GB" | "PC") || word != word.to_ascii_uppercase(),
                     "{text}"
                 );
             }
